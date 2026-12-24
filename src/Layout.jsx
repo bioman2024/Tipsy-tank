@@ -1,13 +1,24 @@
-import React from 'react';
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
+import { PrelaunchFooter, PrelaunchHeader } from '@/components/layout/PrelaunchChrome';
+import { isOffline } from '@/lib/offline';
+import { storeOpen } from '@/lib/store-open';
+
+const FONT_IMPORT = "@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');";
 
 export default function Layout({ children }) {
+  const { pathname, search } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname, search]);
+
   return (
     <div className="min-h-screen flex flex-col bg-white">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
-        
+        ${isOffline ? '' : FONT_IMPORT}
+
         :root {
           --tipsy-aqua: #00C2D1;
           --neon-purple: #8A2BE2;
@@ -40,11 +51,11 @@ export default function Layout({ children }) {
         }
       `}</style>
       
-      <Navbar />
+      {storeOpen ? <Navbar /> : <PrelaunchHeader />}
       <main className="flex-1">
         {children}
       </main>
-      <Footer />
+      {storeOpen ? <Footer /> : <PrelaunchFooter />}
     </div>
   );
 }

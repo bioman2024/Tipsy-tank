@@ -1,9 +1,9 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
 import { Play, ArrowRight, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
+import PhotoPlaceholder from '@/components/PhotoPlaceholder';
 
 export default function HeroSection() {
   return (
@@ -75,25 +75,9 @@ export default function HeroSection() {
                   className="w-full sm:w-auto rounded-full px-8 py-6 text-lg font-semibold border-2 hover:bg-purple-50 hover:border-purple-400 transition-all duration-300"
                 >
                   <Play className="w-5 h-5 mr-2" style={{ color: '#8A2BE2' }} />
-                  Watch How It Works
+                  See How It Works
                 </Button>
               </Link>
-            </div>
-
-            {/* Stats */}
-            <div className="flex gap-8 mt-12 pt-8 border-t border-gray-200">
-              <div>
-                <p className="text-3xl font-bold" style={{ color: '#00C2D1' }}>10K+</p>
-                <p className="text-sm text-gray-500">Bottles Saved</p>
-              </div>
-              <div>
-                <p className="text-3xl font-bold" style={{ color: '#8A2BE2' }}>5K+</p>
-                <p className="text-sm text-gray-500">Happy Builders</p>
-              </div>
-              <div>
-                <p className="text-3xl font-bold" style={{ color: '#FF6F61' }}>4.9★</p>
-                <p className="text-sm text-gray-500">Customer Rating</p>
-              </div>
             </div>
           </motion.div>
 
@@ -107,51 +91,8 @@ export default function HeroSection() {
             <div className="relative aspect-square max-w-lg mx-auto">
               {/* Main image container */}
               <div className="absolute inset-0 rounded-3xl overflow-hidden shadow-2xl">
-                <img
-                  src="https://images.unsplash.com/photo-1520301255226-bf5f144451c1?w=800&h=800&fit=crop"
-                  alt="Tipsy Tank Bottle Aquarium"
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-cyan-900/30 to-transparent" />
+                <PhotoPlaceholder label="Hero photo not yet available" />
               </div>
-
-              {/* Floating cards */}
-              <motion.div
-                animate={{ y: [0, -10, 0] }}
-                transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute -left-8 top-1/4 bg-white rounded-2xl p-4 shadow-xl"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-400 to-cyan-600 flex items-center justify-center">
-                    <svg viewBox="0 0 24 24" className="w-6 h-6 text-white" fill="currentColor">
-                      <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
-                    </svg>
-                  </div>
-                  <div>
-                    <p className="font-semibold text-gray-900">Eco-Friendly</p>
-                    <p className="text-xs text-gray-500">100% Upcycled</p>
-                  </div>
-                </div>
-              </motion.div>
-
-              <motion.div
-                animate={{ y: [0, 10, 0] }}
-                transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
-                className="absolute -right-4 bottom-1/3 bg-white rounded-2xl p-4 shadow-xl"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center">
-                    <svg viewBox="0 0 24 24" className="w-6 h-6 text-white" fill="currentColor">
-                      <ellipse cx="12" cy="12" rx="8" ry="5" />
-                      <path d="M4 12 L1 9 L1 15 Z" />
-                    </svg>
-                  </div>
-                  <div>
-                    <p className="font-semibold text-gray-900">Fish Safe</p>
-                    <p className="text-xs text-gray-500">Nano Species Ready</p>
-                  </div>
-                </div>
-              </motion.div>
             </div>
           </motion.div>
         </div>

@@ -1,0 +1,37 @@
+{
+  "name": "Order",
+  "type": "object",
+  "properties": {
+    "stripe_session_id": { "type": "string" },
+    "customer_email": { "type": "string" },
+    "customer_name": { "type": "string" },
+    "shipping_address": { "type": "object" },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "quantity": { "type": "number" },
+          "amount": { "type": "number" }
+        }
+      }
+    },
+    "total": { "type": "number" },
+    "currency": { "type": "string" },
+    "is_test": { "type": "boolean", "default": false },
+    "status": {
+      "type": "string",
+      "enum": ["paid", "shipped", "refunded"],
+      "default": "paid"
+    },
+    "tracking_number": { "type": "string" }
+  },
+  "required": ["stripe_session_id", "items", "total", "status"],
+  "rls": {
+    "create": { "user_condition": { "role": "admin" } },
+    "read": { "user_condition": { "role": "admin" } },
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}

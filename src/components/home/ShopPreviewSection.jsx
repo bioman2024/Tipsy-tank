@@ -1,53 +1,21 @@
-import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ProductCard from '@/components/shop/ProductCard';
-import { base44 } from '@/api/base44Client';
 import { useToast } from '@/components/ui/use-toast';
+import { addToCart } from '@/lib/cart-store';
 
 export default function ShopPreviewSection({ products }) {
   const { toast } = useToast();
 
-  const handleAddToCart = async (product) => {
-    const sessionId = localStorage.getItem('tipsy_session') || crypto.randomUUID();
-    localStorage.setItem('tipsy_session', sessionId);
-
-    try {
-      const existingItems = await base44.entities.CartItem.filter({
-        session_id: sessionId,
-        product_id: product.id
-      });
-
-      if (existingItems.length > 0) {
-        await base44.entities.CartItem.update(existingItems[0].id, {
-          quantity: (existingItems[0].quantity || 1) + 1
-        });
-      } else {
-        await base44.entities.CartItem.create({
-          product_id: product.id,
-          product_name: product.name,
-          price: product.price,
-          quantity: 1,
-          session_id: sessionId
-        });
-      }
-
-      window.dispatchEvent(new CustomEvent('cartUpdated'));
-      
-      toast({
-        title: "Added to cart!",
-        description: `${product.name} has been added to your cart.`,
-      });
-    } catch (error) {
-      toast({
-        title: "Oops!",
-        description: "Could not add to cart. Please try again.",
-        variant: "destructive"
-      });
-    }
+  const handleAddToCart = (product) => {
+    addToCart(product);
+    toast({
+      title: "Added to cart!",
+      description: `${product.name} has been added to your cart.`,
+    });
   };
 
   const featuredProducts = products.slice(0, 4);

@@ -1,6 +1,12 @@
 const isNode = typeof window === 'undefined';
-const windowObj = isNode ? { localStorage: new Map() } : window;
-const storage = windowObj.localStorage;
+const memory = new Map();
+const storage = isNode
+	? {
+		getItem: (key) => memory.get(key) ?? null,
+		setItem: (key, value) => memory.set(key, value),
+		removeItem: (key) => memory.delete(key),
+	}
+	: window.localStorage;
 
 const toSnakeCase = (str) => {
 	return str.replace(/([A-Z])/g, '_$1').toLowerCase();

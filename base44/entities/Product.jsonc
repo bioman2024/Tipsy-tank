@@ -52,6 +52,11 @@
       },
       "description": "Product image URLs (supports multiple images)"
     },
+    "is_sellable": {
+      "type": "boolean",
+      "default": false,
+      "description": "Checkout refuses the product until this is true"
+    },
     "is_featured": {
       "type": "boolean",
       "default": false,
@@ -63,5 +68,11 @@
     "slug",
     "price",
     "short_description"
-  ]
+  ],
+  "rls": {
+    "create": { "user_condition": { "role": "admin" } },
+    "read": true,
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
 }

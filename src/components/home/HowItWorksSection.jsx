@@ -1,4 +1,3 @@
-import React from 'react';
 import { motion } from 'framer-motion';
 import { Scissors, Fish, Link2 } from 'lucide-react';
 

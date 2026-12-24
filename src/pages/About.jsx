@@ -1,7 +1,7 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { motion } from 'framer-motion';
+import PhotoPlaceholder from '@/components/PhotoPlaceholder';
 import { Button } from '@/components/ui/button';
 import { Heart, Leaf, Lightbulb, ArrowRight } from 'lucide-react';
 
@@ -51,7 +51,7 @@ export default function About() {
       </div>
 
       {/* Story Section */}
-      <div className="max-w-7xl mx-auto px-6 py-20">
+      <div className="max-w-7xl mx-auto px-6 py-20 overflow-x-clip">
         <div className="grid lg:grid-cols-2 gap-16 items-center">
           <motion.div
             initial={{ opacity: 0, x: -30 }}
@@ -59,21 +59,15 @@ export default function About() {
             viewport={{ once: true }}
           >
             <h2 className="text-3xl sm:text-4xl font-bold mb-6">
-              Our Story Started With<br />
+              It Starts With<br />
               <span className="gradient-text">Empty Bottles</span>
             </h2>
             <div className="space-y-4 text-lg text-gray-600">
               <p>
-                It all began in a college apartment with too many empty bottles and not enough shelf space. One late night, staring at a beautiful whiskey bottle, we thought: "This is too pretty to throw away."
+                Tipsy Tank is a DIY kit idea: turn an empty glass bottle into a mini aquarium.
               </p>
               <p>
-                What started as a fun weekend project quickly became an obsession. We learned to cut glass, figured out the perfect nano heating systems, and eventually connected multiple bottles into maze-like aquariums.
-              </p>
-              <p>
-                Friends went crazy for them. Neighbors wanted their own. And Tipsy Tank was born.
-              </p>
-              <p>
-                Today, we're on a mission to help people upcycle their bottles into stunning living art pieces. It's eco-friendly, it's creative, and honestly? It's just really fun.
+                Extension kits are intended to connect more than one bottle.
               </p>
             </div>
           </motion.div>
@@ -85,11 +79,9 @@ export default function About() {
             className="relative"
           >
             <div className="relative rounded-3xl overflow-hidden shadow-2xl">
-              <img
-                src="https://images.unsplash.com/photo-1520301255226-bf5f144451c1?w=800&h=600&fit=crop"
-                alt="Tipsy Tank setup"
-                className="w-full aspect-[4/3] object-cover"
-              />
+              <div className="aspect-[4/3]">
+                <PhotoPlaceholder label="Studio photo not yet available" />
+              </div>
             </div>
             {/* Decorative elements */}
             <div className="absolute -bottom-8 -left-8 w-24 h-24 rounded-2xl bg-cyan-100 -z-10" />
@@ -144,10 +136,10 @@ export default function About() {
           viewport={{ once: true }}
         >
           <h2 className="text-3xl sm:text-4xl font-bold mb-6">
-            Join the Tipsy Tank Community
+            Explore the Kits
           </h2>
           <p className="text-lg text-gray-600 mb-8 max-w-xl mx-auto">
-            Thousands of builders have already created their own bottle aquariums. Ready to start your journey?
+            See what each kit lists, or send us a question.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link to={createPageUrl('Shop')}>

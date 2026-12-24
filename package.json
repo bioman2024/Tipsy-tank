@@ -9,7 +9,12 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc -p ./jsconfig.json",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "catalog:import": "node scripts/import-catalog.mjs",
+    "preview:offline": "vite --mode offline",
+    "build:offline": "vite build --mode offline",
+    "test": "node --test tests/*.test.mjs",
+    "test:e2e": "node tests/e2e-prelaunch.cjs && node tests/e2e-checkout.cjs && node tests/e2e.cjs"
   },
   "dependencies": {
     "@base44/sdk": "^0.8.70",

@@ -1,4 +1,3 @@
-import React from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
@@ -27,7 +26,7 @@ export default function FAQ() {
     },
     {
       question: "How long does setup take?",
-      answer: "Most people complete their first Tipsy Tank in 2-3 hours. The cutting and sanding takes about 30 minutes once you get the hang of it. Hardware installation is quick, and decorating is the fun part! After that, you'll need to let the silicone cure for 24 hours before adding water, and cycle the tank for 1-2 weeks before adding any living creatures."
+      answer: "Setup time varies with the bottle and your experience. Let the silicone cure for 24 hours before adding water, and cycle the tank for 1-2 weeks before adding any living creatures."
     },
     {
       question: "Do you ship internationally?",
@@ -35,7 +34,7 @@ export default function FAQ() {
     },
     {
       question: "What if I mess up the cut?",
-      answer: "Don't worry! Glass cutting takes a little practice. If your first cut doesn't come out perfectly, just grab another bottle and try again. Our instructions include tips for getting a clean cut, and there are plenty of tutorials online. Most people get it right by their second or third bottle."
+      answer: "Don't worry! Glass cutting takes a little practice. If your first cut doesn't come out perfectly, just grab another bottle and try again. Our instructions include tips for getting a clean cut, and there are plenty of tutorials online."
     },
     {
       question: "Is the heater safe in such a small space?",

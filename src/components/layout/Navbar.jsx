@@ -1,16 +1,16 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { ShoppingCart, Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { motion, AnimatePresence } from 'framer-motion';
 import Logo from '@/components/ui/Logo';
-import { base44 } from '@/api/base44Client';
+import { useCart } from '@/hooks/use-cart';
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [cartCount, setCartCount] = useState(0);
+  const cartCount = useCart().reduce((sum, item) => sum + item.quantity, 0);
   const location = useLocation();
 
   useEffect(() => {
@@ -20,25 +20,6 @@ export default function Navbar() {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
-
-  useEffect(() => {
-    const fetchCartCount = async () => {
-      try {
-        const sessionId = localStorage.getItem('tipsy_session') || crypto.randomUUID();
-        localStorage.setItem('tipsy_session', sessionId);
-        const items = await base44.entities.CartItem.filter({ session_id: sessionId });
-        const total = items.reduce((sum, item) => sum + (item.quantity || 1), 0);
-        setCartCount(total);
-      } catch (e) {
-        console.log('Cart not loaded');
-      }
-    };
-    fetchCartCount();
-    
-    // Listen for cart updates
-    window.addEventListener('cartUpdated', fetchCartCount);
-    return () => window.removeEventListener('cartUpdated', fetchCartCount);
-  }, [location]);
 
   const navLinks = [
     { name: 'Home', page: 'Home' },
@@ -96,6 +77,7 @@ export default function Navbar() {
               <Button 
                 variant="ghost" 
                 size="icon"
+                aria-label={`Cart, ${cartCount} items`}
                 className="relative rounded-full hover:bg-cyan-50"
               >
                 <ShoppingCart className="w-5 h-5 text-gray-700" />
@@ -116,6 +98,7 @@ export default function Navbar() {
               variant="ghost"
               size="icon"
               className="lg:hidden rounded-full"
+              aria-label="Open menu"
               onClick={() => setMobileMenuOpen(true)}
             >
               <Menu className="w-6 h-6" />
@@ -148,6 +131,7 @@ export default function Navbar() {
                   <Button
                     variant="ghost"
                     size="icon"
+                    aria-label="Close menu"
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     <X className="w-6 h-6" />

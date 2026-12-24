@@ -11,6 +11,8 @@ export default defineConfig(({ mode }) => {
 
   return {
     logLevel: 'error', // Suppress warnings, only show errors
+    // Browser tests set this so servers running side by side don't share a cache.
+    cacheDir: process.env.VITE_CACHE_DIR || 'node_modules/.vite',
     ...(offline && {
       publicDir: '.local-backup/public',
       build: { outDir: 'dist-offline' },

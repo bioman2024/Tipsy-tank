@@ -6,7 +6,7 @@ const BASE = 'http://localhost:4181';
 const SHOTS = process.env.SHOTS_DIR;
 
 (async () => {
-  const env = { ...process.env, VITE_BASE44_APP_ID: 'test-app', VITE_BASE44_BACKEND_URL: BASE };
+  const env = { ...process.env, VITE_CACHE_DIR: 'node_modules/.vite-prelaunch', VITE_BASE44_APP_ID: 'test-app', VITE_BASE44_BACKEND_URL: BASE };
   delete env.VITE_STORE_OPEN;
   const server = spawn('node_modules/.bin/vite', ['--port', '4181', '--strictPort'], { stdio: 'ignore', env });
   let browser;

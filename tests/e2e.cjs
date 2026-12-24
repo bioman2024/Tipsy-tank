@@ -15,7 +15,7 @@ const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQ
 
 (async () => {
   const catalog = JSON.parse(readFileSync('.local-backup/public/offline-catalog/catalog.json', 'utf8'));
-  const server = spawn('node_modules/.bin/vite', ['--mode', 'offline', '--port', String(PORT), '--strictPort'], { stdio: 'ignore', env: { ...process.env, VITE_STORE_OPEN: 'true' } });
+  const server = spawn('node_modules/.bin/vite', ['--mode', 'offline', '--port', String(PORT), '--strictPort'], { stdio: 'ignore', env: { ...process.env, VITE_CACHE_DIR: 'node_modules/.vite-offline', VITE_STORE_OPEN: 'true' } });
   let browser;
   try {
     for (let i = 0; ; i++) {

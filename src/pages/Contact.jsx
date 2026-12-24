@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { base44 } from '@/api/base44Client';
 import { isOffline } from '@/lib/offline';
+import { storeOpen } from '@/lib/store-open';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -74,7 +75,7 @@ export default function Contact() {
             transition={{ delay: 0.1 }}
             className="text-lg text-gray-600 max-w-2xl mx-auto"
           >
-            Questions, ideas, or just want to share your build? We'd love to hear from you!
+            Questions or ideas? We would like to hear them.
           </motion.p>
         </div>
       </div>
@@ -89,9 +90,11 @@ export default function Contact() {
           >
             <h2 className="text-2xl font-bold mb-6">Let's Chat</h2>
             <p className="text-gray-600 mb-8">
-              Whether you're stuck on a build, have a suggestion, or just want to say hi, we're always happy to connect with fellow tank builders.
+              Ask a question, make a suggestion, or ask us to change or delete your information.
             </p>
 
+            {/* Unconfirmed address and reply time: only shown once the store opens. */}
+            {storeOpen && (
             <div className="space-y-6">
               <div className="flex items-start gap-4">
                 <div 
@@ -119,6 +122,7 @@ export default function Contact() {
                 </div>
               </div>
             </div>
+            )}
           </motion.div>
 
           {/* Contact Form */}

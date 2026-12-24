@@ -10,7 +10,7 @@ const PRODUCT = { id: 'a', name: 'Test Kit', slug: 'test', price: 38, category: 
 (async () => {
   const server = spawn('node_modules/.bin/vite', ['--port', '4180', '--strictPort'], {
     stdio: 'ignore',
-    env: { ...process.env, VITE_CHECKOUT_ENABLED: 'true', VITE_BASE44_APP_ID: 'test-app', VITE_BASE44_BACKEND_URL: BASE },
+    env: { ...process.env, VITE_STORE_OPEN: 'true', VITE_CHECKOUT_ENABLED: 'true', VITE_BASE44_APP_ID: 'test-app', VITE_BASE44_BACKEND_URL: BASE },
   });
   let browser;
   try {

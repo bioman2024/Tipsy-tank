@@ -110,7 +110,7 @@ test('every entity declares access rules and only Product is publicly readable',
   for (const file of readdirSync('base44/entities')) {
     const { name, rls } = JSON.parse(readFileSync(`base44/entities/${file}`, 'utf8'));
     assert.deepEqual(rls.read, name === 'Product' ? true : admin, name);
-    assert.deepEqual(rls.create, name === 'ContactMessage' ? true : admin, name);
+    assert.deepEqual(rls.create, ['ContactMessage', 'Waitlist'].includes(name) ? true : admin, name);
     assert.deepEqual([rls.update, rls.delete], [admin, admin], name);
   }
 });

@@ -1,35 +1,62 @@
 # Launching Tipsy Tank
 
-The Drive buying list has no suppliers or prices filled in, so treat the kits as
-unproven until step 1 is done. Do the steps in order; each protects the next.
+No kit has been built and there is no stock. So the site is now a waitlist, and the
+store stays hidden until there is a proven product (`VITE_STORE_OPEN=true` shows it).
 
-## 1. Prove one kit (owner)
+## The decision
 
-- Pick the Starter Kit only. Buy parts for the 10-unit test run on the buying list.
-- Build one. Run heater and pump in a real bottle for at least two weeks and log the
-  temperature. Note build time and anything that broke.
-- Photograph the finished build and the box contents. Use unbranded bottles.
-- Fill in the real cost of parts, box and postage.
+Start with one product: a planted bottle. The customer supplies a clear bottle. No
+fish, heater, pump or glass cutting.
 
-What is left per order after card fees, to cover parts, box, postage and profit
-(assumes Stripe's US rate of 2.9% + $0.30 and current site prices; check your rate):
+Why: heaters, cutting and live animals bring most of the risk, cost and testing. Cheap
+USB heaters are listed for tanks up to about 1 gallon, and a liquor bottle is well
+under that. Similar plant kits without fish are listed at roughly $20 to $70.
+Fish kits, connected bottles and the $99 bundle wait until this one sells.
 
-| Order | Customer pays | Left after fee |
-|---|---|---|
-| Starter $39 + 9.99 shipping | 48.99 | 47.27 |
-| Maze $29 + 9.99 | 38.99 | 37.56 |
-| Window Bridge $39 + 9.99 | 48.99 | 47.27 |
-| Deluxe $69 + 9.99 | 78.99 | 76.40 |
-| Ultimate $99, ships free | 99.00 | 95.83 |
+Not proven yet: that plants thrive in a narrow bottle, and that people will pay enough.
 
-The Ultimate Bundle promises the contents of all four kits ($176 bought separately)
-and pays its own postage. Cost it before selling it.
+## 1. The next 30 days (owner)
+
+**This week.** Buy retail parts for three bottles: aquarium gravel, plant substrate, long
+tweezers, a funnel, a bottle brush, water conditioner, and two easy plant types from a
+local aquarium shop. Keep the receipts. Build all three and time yourself. Film it.
+
+**Days 7 to 30.** Put them in different light. Photograph each weekly. Note algae, smell,
+cloudy water and dead plants. Do not add animals.
+
+**Same time.** Put up the waitlist and post the build video where plant and aquarium
+people already are. No paid ads.
+
+**Day 30, decide:**
+
+| Result | Do this |
+|---|---|
+| 2 of 3 bottles healthy, 50+ strangers signed up, 15+ would pay $35 or more | Make 10 kits by hand |
+| People want it, bottles fail | Change the design, run 30 more days |
+| Bottles work, few sign-ups | Change the offer or stop. You have only spent a small parts bill |
+
+These thresholds are judgment calls, not industry figures. Friends do not count.
+
+**Packaging.** Use a plain mailer with a printed sticker and card for the first 10. Order
+custom boxes only after they sell, since printers usually want a large minimum order.
+
+**Margin.** Put the receipts in the cost calculator. The remembered $10 to $20 margin is
+for a different kit and has no records behind it.
+
+## California notes (confirm before selling)
+
+- CDTFA: a seller's permit is needed to sell goods; there is no fee for it.
+- CDFA: selling plants needs a nursery licence, with a minimum fee cited at $150 a year.
+  Leave plants out of the box at first, or ask nurseryservices@cdfa.ca.gov.
+- A site that collects email addresses must post a privacy policy. A draft page is in
+  the site; read it and correct it before publishing.
+- Also ask a professional about business registration and Proposition 65.
 
 ## 2. Business basics (owner, with professional advice)
 
 - Business registration, bank account, sales tax registration.
-- Product liability insurance: glass cutting, mains or USB heating, water, animals.
-- Supplier proof that heater and pump are certified for sale in your market.
+- Product liability insurance.
+- If a heater or pump is ever added: supplier proof of electrical certification.
 - Terms, privacy, returns and shipping policy.
 
 ## 3. Close the data exposure (owner, in Base44; do this first if the site is live)
@@ -51,8 +78,9 @@ site together. ContactMessage and Product rules are safe on their own.
    - `CHECKOUT_ENABLED` = `true`
 3. In Stripe, add a webhook to the `stripeWebhook` function's URL (shown in Base44) for
    `checkout.session.completed` and `checkout.session.async_payment_succeeded`.
-4. Set `is_sellable` to true on the Starter Kit only.
-5. Build the site with `VITE_CHECKOUT_ENABLED=true`.
+4. Create the planted bottle product and set `is_sellable` to true on it only.
+5. Rewrite the store pages for that product, then build with `VITE_STORE_OPEN=true` and
+   `VITE_CHECKOUT_ENABLED=true`.
 6. Buy with a Stripe test card. Check the Order record, address and total.
 
 ## 5. Go live
@@ -60,7 +88,7 @@ site together. ContactMessage and Product rules are safe on their own.
 - Settle the claims listed in RECOVERY_PLAN.md.
 - Add the photo and policies, then swap in live keys and a live webhook secret.
 - Buy one kit yourself with a real card, ship it, refund it.
-- Sell the 10 test units before ordering more.
+- Rewrite the privacy policy for orders, and sell the 10 test units before ordering more.
 
 ## Daily running
 

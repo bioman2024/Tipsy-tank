@@ -1,6 +1,7 @@
 import { createClient } from '@base44/sdk';
 import { appParams } from '@/lib/app-params';
 import { isOffline } from '@/lib/offline';
+import { storeOpen } from '@/lib/store-open';
 import { createOfflineClient } from './offlineClient';
 
 const { appId, serverUrl, token, functionsVersion } = appParams;
@@ -24,5 +25,7 @@ export const base44 = isOffline
       serverUrl,
       token,
       functionsVersion,
-      requiresAuth: false
+      requiresAuth: false,
+      // The waitlist privacy policy says analytics is off, so keep them in step.
+      analytics: { enabled: storeOpen }
     });

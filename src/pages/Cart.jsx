@@ -1,58 +1,65 @@
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Trash2, Plus, Minus, ShoppingBag, ArrowRight, ArrowLeft } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import PhotoPlaceholder from '@/components/PhotoPlaceholder';
 import { getProductImages } from '@/lib/product-images';
+import { useCart } from '@/hooks/use-cart';
+import { setQuantity, MAX_QUANTITY } from '@/lib/cart-store';
+import { isOffline } from '@/lib/offline';
 import { cartTotals, FREE_SHIPPING_OVER } from '@/lib/cart-math';
 
-export default function Cart() {
-  const queryClient = useQueryClient();
-  const { toast } = useToast();
-  const sessionId = localStorage.getItem('tipsy_session') || '';
+// Off unless the site is built with VITE_CHECKOUT_ENABLED=true. The server
+// function has its own separate switch.
+const checkoutEnabled = !isOffline && import.meta.env.VITE_CHECKOUT_ENABLED === 'true';
 
-  const { data: cartItems = [], isLoading } = useQuery({
-    queryKey: ['cart', sessionId],
-    queryFn: () => base44.entities.CartItem.filter({ session_id: sessionId }),
-    enabled: !!sessionId
-  });
+export default function Cart() {
+  const { toast } = useToast();
+  const [isRedirecting, setIsRedirecting] = useState(false);
+  const savedItems = useCart();
 
   const { data: products = [] } = useQuery({
     queryKey: ['products'],
     queryFn: () => base44.entities.Product.list()
   });
+  // Show today's price; the server charges it too.
+  const cartItems = savedItems.map((item) => {
+    const product = products.find((p) => p.id === item.product_id);
+    return product ? { ...item, product_name: product.name, price: product.price } : item;
+  });
   const imageFor = (item) => getProductImages(products.find((p) => p.id === item.product_id))[0];
 
-  const updateQuantity = useMutation({
-    mutationFn: async (/** @type {{ id: string, quantity: number }} */ { id, quantity }) => {
-      if (quantity <= 0) {
-        await base44.entities.CartItem.delete(id);
-      } else {
-        await base44.entities.CartItem.update(id, { quantity });
-      }
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['cart', sessionId] });
-      window.dispatchEvent(new CustomEvent('cartUpdated'));
-    }
-  });
+  const removeItem = (productId) => {
+    setQuantity(productId, 0);
+    toast({
+      title: "Item removed",
+      description: "The item has been removed from your cart.",
+    });
+  };
 
-  const removeItem = useMutation({
-    mutationFn: (/** @type {string} */ id) => base44.entities.CartItem.delete(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['cart', sessionId] });
-      window.dispatchEvent(new CustomEvent('cartUpdated'));
+  const startCheckout = async () => {
+    setIsRedirecting(true);
+    try {
+      const { data } = await base44.functions.invoke('createCheckout', {
+        items: savedItems.map(({ product_id, quantity }) => ({ product_id, quantity })),
+      });
+      if (!data?.url?.startsWith('https://checkout.stripe.com/')) throw new Error('No checkout URL');
+      window.location.assign(data.url);
+    } catch (error) {
+      setIsRedirecting(false);
       toast({
-        title: "Item removed",
-        description: "The item has been removed from your cart.",
+        title: "Checkout didn't start",
+        description: error?.response?.data?.error || error?.data?.error
+          || 'Please try again. You have not been charged.',
+        variant: "destructive"
       });
     }
-  });
+  };
 
   const { subtotal, shipping, total } = cartTotals(cartItems);
 
@@ -72,19 +79,7 @@ export default function Cart() {
       </div>
 
       <div className="max-w-7xl mx-auto px-6 py-12">
-        {isLoading ? (
-          <div className="space-y-4">
-            {[...Array(3)].map((_, i) => (
-              <div key={i} className="flex gap-6 p-6 bg-white rounded-2xl border">
-                <Skeleton className="w-24 h-24 rounded-xl" />
-                <div className="flex-1 space-y-2">
-                  <Skeleton className="h-6 w-48" />
-                  <Skeleton className="h-4 w-24" />
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : cartItems.length === 0 ? (
+        {cartItems.length === 0 ? (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -116,7 +111,7 @@ export default function Cart() {
               <AnimatePresence>
                 {cartItems.map((item) => (
                   <motion.div
-                    key={item.id}
+                    key={item.product_id}
                     layout
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -142,22 +137,21 @@ export default function Cart() {
                         <div className="flex items-center bg-gray-100 rounded-full">
                           <Button
                             aria-label={`Decrease quantity of ${item.product_name}`}
-                            disabled={updateQuantity.isPending || removeItem.isPending}
                             variant="ghost"
                             size="icon"
                             className="rounded-full h-8 w-8"
-                            onClick={() => updateQuantity.mutate({ id: item.id, quantity: (item.quantity || 1) - 1 })}
+                            onClick={() => setQuantity(item.product_id, item.quantity - 1)}
                           >
                             <Minus className="w-4 h-4" />
                           </Button>
                           <span className="w-8 text-center font-medium">{item.quantity || 1}</span>
                           <Button
                             aria-label={`Increase quantity of ${item.product_name}`}
-                            disabled={updateQuantity.isPending || removeItem.isPending}
+                            disabled={item.quantity >= MAX_QUANTITY}
                             variant="ghost"
                             size="icon"
                             className="rounded-full h-8 w-8"
-                            onClick={() => updateQuantity.mutate({ id: item.id, quantity: (item.quantity || 1) + 1 })}
+                            onClick={() => setQuantity(item.product_id, item.quantity + 1)}
                           >
                             <Plus className="w-4 h-4" />
                           </Button>
@@ -165,11 +159,10 @@ export default function Cart() {
 
                         <Button
                             aria-label={`Remove ${item.product_name}`}
-                            disabled={updateQuantity.isPending || removeItem.isPending}
                           variant="ghost"
                           size="icon"
                           className="text-red-500 hover:text-red-700 hover:bg-red-50"
-                          onClick={() => removeItem.mutate(item.id)}
+                          onClick={() => removeItem(item.product_id)}
                         >
                           <Trash2 className="w-4 h-4" />
                         </Button>
@@ -225,15 +218,18 @@ export default function Cart() {
 
                 <Button
                   size="lg"
-                  disabled
+                  disabled={!checkoutEnabled || isRedirecting}
+                  onClick={startCheckout}
                   className="w-full rounded-full py-6 text-lg font-semibold mb-4"
                   style={{ backgroundColor: '#00C2D1' }}
                 >
-                  Checkout not available yet
+                  {!checkoutEnabled ? 'Checkout not available yet' : isRedirecting ? 'Opening checkout...' : 'Checkout'}
                 </Button>
 
                 <p className="text-xs text-gray-500 text-center">
-                  Online payment has not been set up. You will not be charged.
+                  {checkoutEnabled
+                    ? 'You will pay on a secure page hosted by Stripe.'
+                    : 'Online payment has not been set up. You will not be charged.'}
                 </p>
               </div>
             </div>

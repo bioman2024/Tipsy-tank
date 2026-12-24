@@ -5,25 +5,17 @@ import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ProductCard from '@/components/shop/ProductCard';
 import { useToast } from '@/components/ui/use-toast';
-import { addProductToCart } from '@/lib/cart';
+import { addToCart } from '@/lib/cart-store';
 
 export default function ShopPreviewSection({ products }) {
   const { toast } = useToast();
 
-  const handleAddToCart = async (product) => {
-    try {
-      await addProductToCart(product);
-      toast({
-        title: "Added to cart!",
-        description: `${product.name} has been added to your cart.`,
-      });
-    } catch {
-      toast({
-        title: "Oops!",
-        description: "Could not add to cart. Please try again.",
-        variant: "destructive"
-      });
-    }
+  const handleAddToCart = (product) => {
+    addToCart(product);
+    toast({
+      title: "Added to cart!",
+      description: `${product.name} has been added to your cart.`,
+    });
   };
 
   const featuredProducts = products.slice(0, 4);

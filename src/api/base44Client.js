@@ -18,7 +18,7 @@ async function loadLocalCatalog() {
 // The offline stand-in implements only the storefront's subset of the SDK.
 export const base44 = isOffline
   ? /** @type {ReturnType<typeof createClient>} */ (/** @type {unknown} */ (
-      createOfflineClient({ storage: window.localStorage, loadCatalog: loadLocalCatalog })))
+      createOfflineClient({ loadCatalog: loadLocalCatalog })))
   : createClient({
       appId,
       serverUrl,

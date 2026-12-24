@@ -12,7 +12,7 @@ import ProductCard from '@/components/shop/ProductCard';
 import { useToast } from '@/components/ui/use-toast';
 import PhotoPlaceholder from '@/components/PhotoPlaceholder';
 import { getProductImages } from '@/lib/product-images';
-import { addProductToCart } from '@/lib/cart';
+import { addToCart } from '@/lib/cart-store';
 import ImageLightbox from '@/components/product/ImageLightbox';
 
 export default function Product() {
@@ -36,20 +36,12 @@ export default function Product() {
   const product = products.find(p => p.slug === slug);
   const relatedProducts = products.filter(p => p.slug !== slug).slice(0, 3);
 
-  const handleAddToCart = async (prod) => {
-    try {
-      await addProductToCart(prod);
-      toast({
-        title: "Added to cart!",
-        description: `${prod.name} has been added to your cart.`,
-      });
-    } catch {
-      toast({
-        title: "Oops!",
-        description: "Could not add to cart. Please try again.",
-        variant: "destructive"
-      });
-    }
+  const handleAddToCart = (prod) => {
+    addToCart(prod);
+    toast({
+      title: "Added to cart!",
+      description: `${prod.name} has been added to your cart.`,
+    });
   };
 
   if (isLoading) {

@@ -23,8 +23,9 @@ account email.
 
 ## Missing before it can sell
 
-1. Checkout and payment. None exists; the button is disabled.
-2. Orders, stock, tax and order confirmation email. None exist.
+1. Checkout and orders: code exists, switched off and untested on Base44 or Stripe.
+   See LAUNCH.md.
+2. Stock counts and order emails. None exist.
 3. Terms of Service and Privacy Policy. None exist.
 4. Social links. Removed because they pointed nowhere.
 5. Verified product photos for all five products, and images for the hero, About,
@@ -39,8 +40,8 @@ account email.
 - The three catalog images are withheld in `src/lib/product-images.js`
   (`UNVERIFIED_IMAGES`). The catalog and backup are unchanged. A new file name shows
   normally; delete an entry to restore an old image.
-- Cart and contact are offline only in `preview:offline`. The normal build still
-  calls Base44 for both.
+- The cart now stays in the shopper's browser in every build. Contact is offline only
+  in `preview:offline`; the normal build sends messages to Base44.
 - The offline client is type-cast to the SDK client type, so type-checking does not
   prove it covers every SDK method a page might call.
 - Left alone: 3 lint and 5 type errors in the sign-in and calendar boilerplate
@@ -62,15 +63,14 @@ account email.
 7. How It Works and home: "precision" cutter, slim heater "fits perfectly in standard
    bottles", kits "include everything you need".
 8. Images: replace the three AI images, or state that they show what a buyer gets?
-9. Base44: `CartItem` and `ContactMessage` declare no access rules in the repo. Check
-   that visitors cannot read other people's records.
+9. Base44: publish the new access rules, and check the live ones now (LAUNCH.md step 3).
 
 ## Order of work
 
 1. Almog: make the decisions above; supply photos.
 2. Review this branch in the offline preview.
 3. Confirm Base44 access rules, then test on a non-live Base44 copy.
-4. Add checkout (needs a payment account and a spending/legal decision).
+4. Follow LAUNCH.md for checkout, in Stripe test mode first.
 5. Publish only with Almog's explicit go-ahead.
 
 ## Undo

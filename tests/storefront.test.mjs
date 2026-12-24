@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { parseCsv, toProducts } from '../scripts/catalog.mjs';
 import { getProductImages, UNVERIFIED_IMAGES } from '../src/lib/product-images.js';
 import { cartTotals } from '../src/lib/cart-math.js';
+import { addToCart, readCart, setQuantity } from '../src/lib/cart-store.js';
 import { createOfflineClient } from '../src/api/offlineClient.js';
 
 // Synthetic data only; the real catalog is never committed.
@@ -50,18 +51,22 @@ test('shipping is free only over 75 and never charged on an empty cart', () => {
   assert.equal(cartTotals([{ price: 38, quantity: 2 }]).shipping, 0);
 });
 
-test('offline client keeps a cart locally and refuses to send messages', async () => {
+test('offline client refuses to send messages', async () => {
+  const client = createOfflineClient({ loadCatalog: async () => [] });
+  await assert.rejects(client.entities.ContactMessage.create({}), /not sent/);
+});
+
+test('cart store merges, caps, removes and survives bad data', () => {
   const data = new Map();
-  const client = createOfflineClient({
-    storage: { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) },
-    loadCatalog: async () => [],
-  });
-  const { CartItem, ContactMessage } = client.entities;
-  const item = await CartItem.create({ session_id: 's', product_id: '1', quantity: 1 });
-  await CartItem.update(item.id, { quantity: 3 });
-  assert.equal((await CartItem.filter({ session_id: 's' }))[0].quantity, 3);
-  assert.deepEqual(await CartItem.filter({ session_id: 'other' }), []);
-  await CartItem.delete(item.id);
-  assert.deepEqual(await CartItem.filter({ session_id: 's' }), []);
-  await assert.rejects(ContactMessage.create({}), /not sent/);
+  const storage = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) };
+  const product = { id: '1', name: 'A', price: 5 };
+  addToCart(product, storage);
+  addToCart(product, storage);
+  assert.equal(readCart(storage)[0].quantity, 2);
+  setQuantity('1', 99, storage);
+  assert.equal(readCart(storage)[0].quantity, 10);
+  setQuantity('1', 0, storage);
+  assert.deepEqual(readCart(storage), []);
+  data.set('tipsy_cart', 'not json');
+  assert.deepEqual(readCart(storage), []);
 });

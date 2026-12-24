@@ -4,6 +4,7 @@ import Contact from './pages/Contact';
 import FAQ from './pages/FAQ';
 import Home from './pages/Home';
 import HowItWorks from './pages/HowItWorks';
+import OrderConfirmed from './pages/OrderConfirmed';
 import Product from './pages/Product';
 import Shop from './pages/Shop';
 import __Layout from './Layout.jsx';
@@ -16,6 +17,7 @@ export const PAGES = {
     "FAQ": FAQ,
     "Home": Home,
     "HowItWorks": HowItWorks,
+    "OrderConfirmed": OrderConfirmed,
     "Product": Product,
     "Shop": Shop,
 }

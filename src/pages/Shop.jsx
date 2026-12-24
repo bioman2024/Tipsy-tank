@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import ProductCard from '@/components/shop/ProductCard';
 import { useToast } from '@/components/ui/use-toast';
-import { addProductToCart } from '@/lib/cart';
+import { addToCart } from '@/lib/cart-store';
 
 export default function Shop() {
   const [activeCategory, setActiveCategory] = useState('all');
@@ -28,20 +28,12 @@ export default function Shop() {
     ? products 
     : products.filter(p => p.category === activeCategory);
 
-  const handleAddToCart = async (product) => {
-    try {
-      await addProductToCart(product);
-      toast({
-        title: "Added to cart!",
-        description: `${product.name} has been added to your cart.`,
-      });
-    } catch {
-      toast({
-        title: "Oops!",
-        description: "Could not add to cart. Please try again.",
-        variant: "destructive"
-      });
-    }
+  const handleAddToCart = (product) => {
+    addToCart(product);
+    toast({
+      title: "Added to cart!",
+      description: `${product.name} has been added to your cart.`,
+    });
   };
 
   return (

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { ShoppingCart, Menu, X } from 'lucide-react';
@@ -29,7 +29,7 @@ export default function Navbar() {
         const items = await base44.entities.CartItem.filter({ session_id: sessionId });
         const total = items.reduce((sum, item) => sum + (item.quantity || 1), 0);
         setCartCount(total);
-      } catch (e) {
+      } catch {
         console.log('Cart not loaded');
       }
     };
@@ -96,6 +96,7 @@ export default function Navbar() {
               <Button 
                 variant="ghost" 
                 size="icon"
+                aria-label={`Cart, ${cartCount} items`}
                 className="relative rounded-full hover:bg-cyan-50"
               >
                 <ShoppingCart className="w-5 h-5 text-gray-700" />
@@ -116,6 +117,7 @@ export default function Navbar() {
               variant="ghost"
               size="icon"
               className="lg:hidden rounded-full"
+              aria-label="Open menu"
               onClick={() => setMobileMenuOpen(true)}
             >
               <Menu className="w-6 h-6" />
@@ -148,6 +150,7 @@ export default function Navbar() {
                   <Button
                     variant="ghost"
                     size="icon"
+                    aria-label="Close menu"
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     <X className="w-6 h-6" />

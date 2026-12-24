@@ -1,7 +1,7 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { motion } from 'framer-motion';
+import PhotoPlaceholder from '@/components/PhotoPlaceholder';
 import { Button } from '@/components/ui/button';
 import { Heart, Leaf, Lightbulb, ArrowRight } from 'lucide-react';
 
@@ -51,7 +51,7 @@ export default function About() {
       </div>
 
       {/* Story Section */}
-      <div className="max-w-7xl mx-auto px-6 py-20">
+      <div className="max-w-7xl mx-auto px-6 py-20 overflow-x-clip">
         <div className="grid lg:grid-cols-2 gap-16 items-center">
           <motion.div
             initial={{ opacity: 0, x: -30 }}
@@ -85,11 +85,9 @@ export default function About() {
             className="relative"
           >
             <div className="relative rounded-3xl overflow-hidden shadow-2xl">
-              <img
-                src="https://images.unsplash.com/photo-1520301255226-bf5f144451c1?w=800&h=600&fit=crop"
-                alt="Tipsy Tank setup"
-                className="w-full aspect-[4/3] object-cover"
-              />
+              <div className="aspect-[4/3]">
+                <PhotoPlaceholder label="Studio photo not yet available" />
+              </div>
             </div>
             {/* Decorative elements */}
             <div className="absolute -bottom-8 -left-8 w-24 h-24 rounded-2xl bg-cyan-100 -z-10" />

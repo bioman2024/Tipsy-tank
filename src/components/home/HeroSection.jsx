@@ -1,9 +1,9 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
 import { Play, ArrowRight, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
+import PhotoPlaceholder from '@/components/PhotoPlaceholder';
 
 export default function HeroSection() {
   return (
@@ -75,7 +75,7 @@ export default function HeroSection() {
                   className="w-full sm:w-auto rounded-full px-8 py-6 text-lg font-semibold border-2 hover:bg-purple-50 hover:border-purple-400 transition-all duration-300"
                 >
                   <Play className="w-5 h-5 mr-2" style={{ color: '#8A2BE2' }} />
-                  Watch How It Works
+                  See How It Works
                 </Button>
               </Link>
             </div>
@@ -107,12 +107,7 @@ export default function HeroSection() {
             <div className="relative aspect-square max-w-lg mx-auto">
               {/* Main image container */}
               <div className="absolute inset-0 rounded-3xl overflow-hidden shadow-2xl">
-                <img
-                  src="https://images.unsplash.com/photo-1520301255226-bf5f144451c1?w=800&h=800&fit=crop"
-                  alt="Tipsy Tank Bottle Aquarium"
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-cyan-900/30 to-transparent" />
+                <PhotoPlaceholder label="Hero photo not yet available" />
               </div>
 
               {/* Floating cards */}

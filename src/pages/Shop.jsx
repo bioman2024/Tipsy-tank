@@ -1,18 +1,18 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { motion } from 'framer-motion';
-import { Filter, Grid3X3, LayoutGrid } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import ProductCard from '@/components/shop/ProductCard';
 import { useToast } from '@/components/ui/use-toast';
+import { addProductToCart } from '@/lib/cart';
 
 export default function Shop() {
   const [activeCategory, setActiveCategory] = useState('all');
   const { toast } = useToast();
 
-  const { data: products = [], isLoading } = useQuery({
+  const { data: products = [], isLoading, isError } = useQuery({
     queryKey: ['products'],
     queryFn: () => base44.entities.Product.list()
   });
@@ -29,36 +29,13 @@ export default function Shop() {
     : products.filter(p => p.category === activeCategory);
 
   const handleAddToCart = async (product) => {
-    const sessionId = localStorage.getItem('tipsy_session') || crypto.randomUUID();
-    localStorage.setItem('tipsy_session', sessionId);
-
     try {
-      const existingItems = await base44.entities.CartItem.filter({
-        session_id: sessionId,
-        product_id: product.id
-      });
-
-      if (existingItems.length > 0) {
-        await base44.entities.CartItem.update(existingItems[0].id, {
-          quantity: (existingItems[0].quantity || 1) + 1
-        });
-      } else {
-        await base44.entities.CartItem.create({
-          product_id: product.id,
-          product_name: product.name,
-          price: product.price,
-          quantity: 1,
-          session_id: sessionId
-        });
-      }
-
-      window.dispatchEvent(new CustomEvent('cartUpdated'));
-      
+      await addProductToCart(product);
       toast({
         title: "Added to cart!",
         description: `${product.name} has been added to your cart.`,
       });
-    } catch (error) {
+    } catch {
       toast({
         title: "Oops!",
         description: "Could not add to cart. Please try again.",
@@ -104,6 +81,7 @@ export default function Shop() {
                     : 'hover:border-cyan-500 hover:text-cyan-600'
                 }`}
                 style={activeCategory === category.id ? { backgroundColor: '#00C2D1' } : {}}
+                aria-pressed={activeCategory === category.id}
                 onClick={() => setActiveCategory(category.id)}
               >
                 {category.name}
@@ -129,6 +107,10 @@ export default function Shop() {
               </div>
             ))}
           </div>
+        ) : isError ? (
+          <p role="alert" className="text-center py-20 text-gray-600 text-lg">
+            We couldn't load the products. Please refresh and try again.
+          </p>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {filteredProducts.map((product, index) => (
@@ -144,7 +126,7 @@ export default function Shop() {
           </div>
         )}
 
-        {filteredProducts.length === 0 && !isLoading && (
+        {filteredProducts.length === 0 && !isLoading && !isError && (
           <div className="text-center py-20">
             <p className="text-gray-500 text-lg">No products found in this category.</p>
           </div>

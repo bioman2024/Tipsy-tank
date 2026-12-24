@@ -1,22 +1,18 @@
-import React from 'react';
 import { motion } from 'framer-motion';
-import { Play } from 'lucide-react';
+import PhotoPlaceholder from '@/components/PhotoPlaceholder';
 
 export default function SocialSection() {
   const videos = [
     {
       id: 1,
-      thumbnail: 'https://images.unsplash.com/photo-1544943910-4c1dc44aab44?w=400&h=600&fit=crop',
       title: 'Making my first Tipsy Tank!'
     },
     {
       id: 2,
-      thumbnail: 'https://images.unsplash.com/photo-1520301255226-bf5f144451c1?w=400&h=600&fit=crop',
       title: 'The maze extension is insane'
     },
     {
       id: 3,
-      thumbnail: 'https://images.unsplash.com/photo-1571752726703-5e7d1f6a986d?w=400&h=600&fit=crop',
       title: 'Fish love their new home'
     }
   ];
@@ -52,25 +48,13 @@ export default function SocialSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: index * 0.15 }}
-              className="group relative aspect-[9/16] rounded-3xl overflow-hidden cursor-pointer hover-lift"
+              className="relative aspect-[9/16] rounded-3xl overflow-hidden"
             >
-              <img
-                src={video.thumbnail}
-                alt={video.title}
-                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-              
-              {/* Play button */}
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="w-16 h-16 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                  <Play className="w-8 h-8 text-white fill-white" />
-                </div>
-              </div>
+              <PhotoPlaceholder label="Video not yet available" />
 
               {/* Title */}
               <div className="absolute bottom-0 left-0 right-0 p-6">
-                <p className="text-white font-medium">{video.title}</p>
+                <p className="text-gray-700 font-medium text-center">{video.title}</p>
               </div>
             </motion.div>
           ))}

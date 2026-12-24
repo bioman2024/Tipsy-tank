@@ -29,3 +29,7 @@ dist-ssr
 
 .env
 base44/.app.jsonc
+
+# Private catalog backup and generated offline-preview data (never commit)
+.local-backup/
+dist-offline/

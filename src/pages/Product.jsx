@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
@@ -10,16 +10,25 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import ProductCard from '@/components/shop/ProductCard';
 import { useToast } from '@/components/ui/use-toast';
+import PhotoPlaceholder from '@/components/PhotoPlaceholder';
+import { getProductImages } from '@/lib/product-images';
+import { addProductToCart } from '@/lib/cart';
 import ImageLightbox from '@/components/product/ImageLightbox';
 
 export default function Product() {
-  const urlParams = new URLSearchParams(window.location.search);
-  const slug = urlParams.get('slug');
+  const [searchParams] = useSearchParams();
+  const slug = searchParams.get('slug');
   const { toast } = useToast();
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
-  const { data: products = [], isLoading } = useQuery({
+  // The component stays mounted when moving between related products.
+  useEffect(() => {
+    setSelectedImageIndex(0);
+    setLightboxOpen(false);
+  }, [slug]);
+
+  const { data: products = [], isLoading, isError } = useQuery({
     queryKey: ['products'],
     queryFn: () => base44.entities.Product.list()
   });
@@ -27,45 +36,14 @@ export default function Product() {
   const product = products.find(p => p.slug === slug);
   const relatedProducts = products.filter(p => p.slug !== slug).slice(0, 3);
 
-  const placeholderImages = {
-    'starter-kit': 'https://images.unsplash.com/photo-1584464491033-06628f3a6b7b?w=800&h=800&fit=crop',
-    'deluxe-kit': 'https://images.unsplash.com/photo-1520301255226-bf5f144451c1?w=800&h=800&fit=crop',
-    'maze-extension-kit': 'https://images.unsplash.com/photo-1544943910-4c1dc44aab44?w=800&h=800&fit=crop',
-    'window-bridge-kit': 'https://images.unsplash.com/photo-1571752726703-5e7d1f6a986d?w=800&h=800&fit=crop',
-    'ultimate-bundle': 'https://images.unsplash.com/photo-1559717865-a99cac1c95d8?w=800&h=800&fit=crop'
-  };
-
   const handleAddToCart = async (prod) => {
-    const sessionId = localStorage.getItem('tipsy_session') || crypto.randomUUID();
-    localStorage.setItem('tipsy_session', sessionId);
-
     try {
-      const existingItems = await base44.entities.CartItem.filter({
-        session_id: sessionId,
-        product_id: prod.id
-      });
-
-      if (existingItems.length > 0) {
-        await base44.entities.CartItem.update(existingItems[0].id, {
-          quantity: (existingItems[0].quantity || 1) + 1
-        });
-      } else {
-        await base44.entities.CartItem.create({
-          product_id: prod.id,
-          product_name: prod.name,
-          price: prod.price,
-          quantity: 1,
-          session_id: sessionId
-        });
-      }
-
-      window.dispatchEvent(new CustomEvent('cartUpdated'));
-      
+      await addProductToCart(prod);
       toast({
         title: "Added to cart!",
         description: `${prod.name} has been added to your cart.`,
       });
-    } catch (error) {
+    } catch {
       toast({
         title: "Oops!",
         description: "Could not add to cart. Please try again.",
@@ -96,7 +74,7 @@ export default function Product() {
     return (
       <div className="pt-28 pb-20">
         <div className="max-w-7xl mx-auto px-6 text-center py-20">
-          <h1 className="text-2xl font-bold mb-4">Product not found</h1>
+          <h1 className="text-2xl font-bold mb-4">{isError ? "We couldn't load this product" : 'Product not found'}</h1>
           <Link to={createPageUrl('Shop')}>
             <Button className="rounded-full" style={{ backgroundColor: '#00C2D1' }}>
               <ArrowLeft className="w-4 h-4 mr-2" />
@@ -108,9 +86,7 @@ export default function Product() {
     );
   }
 
-  const imageUrls = product.image_urls && product.image_urls.length > 0 
-    ? product.image_urls 
-    : [product.image_url || placeholderImages[product.slug] || placeholderImages['starter-kit']];
+  const imageUrls = getProductImages(product);
 
   const handleLightboxNavigate = (direction) => {
     if (typeof direction === 'number') {
@@ -147,16 +123,23 @@ export default function Product() {
             animate={{ opacity: 1, x: 0 }}
             className="relative"
           >
-            <button 
-              onClick={() => setLightboxOpen(true)}
-              className="aspect-square rounded-3xl overflow-hidden bg-gradient-to-br from-cyan-50 to-purple-50 shadow-xl mb-4 w-full cursor-zoom-in hover:opacity-90 transition-opacity"
-            >
-              <img
-                src={imageUrls[selectedImageIndex]}
-                alt={product.name}
-                className="w-full h-full object-cover"
-              />
-            </button>
+            {imageUrls.length > 0 ? (
+              <button
+                onClick={() => setLightboxOpen(true)}
+                aria-label={`Enlarge image of ${product.name}`}
+                className="aspect-square rounded-3xl overflow-hidden bg-gradient-to-br from-cyan-50 to-purple-50 shadow-xl mb-4 w-full cursor-zoom-in hover:opacity-90 transition-opacity"
+              >
+                <img
+                  src={imageUrls[selectedImageIndex] || imageUrls[0]}
+                  alt={product.name}
+                  className="w-full h-full object-contain"
+                />
+              </button>
+            ) : (
+              <div className="aspect-square rounded-3xl overflow-hidden mb-4">
+                <PhotoPlaceholder />
+              </div>
+            )}
             
             {/* Thumbnail Gallery */}
             {imageUrls.length > 1 && (

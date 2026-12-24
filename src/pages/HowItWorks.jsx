@@ -1,7 +1,7 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { motion } from 'framer-motion';
+import PhotoPlaceholder from '@/components/PhotoPlaceholder';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, Scissors, Flame, Droplets, Leaf, Link2 } from 'lucide-react';
 
@@ -11,8 +11,7 @@ export default function HowItWorks() {
       number: '01',
       icon: Droplets,
       title: 'Choose Your Bottle',
-      description: 'Clean and rinse an empty a glass bottle. Whiskey, wine,vodka, or water bottles all work great. Make sure it\'s completely dry before the next step.',
-      image: 'https://images.unsplash.com/photo-1569529465841-dfecdab7503b?w=600&h=400&fit=crop',
+      description: 'Clean and rinse an empty glass bottle. Whiskey, wine, vodka, or water bottles all work great. Make sure it\'s completely dry before the next step.',
       color: '#00C2D1'
     },
     {
@@ -20,7 +19,6 @@ export default function HowItWorks() {
       icon: Scissors,
       title: 'Cut & Prep',
       description: 'Use our precision glass cutter to score the bottle where you want to cut. Then use the thermal shock method (hot and cold water) to cleanly separate the pieces. Sand the edges smooth.',
-      image: 'https://images.unsplash.com/photo-1599458252573-56ae36120de1?w=600&h=400&fit=crop',
       color: '#8A2BE2'
     },
     {
@@ -28,7 +26,6 @@ export default function HowItWorks() {
       icon: Flame,
       title: 'Add Hardware',
       description: 'Insert the nano heater and air tubing. Apply silicone sealant around any openings. Our slim heater fits perfectly in standard bottles to keep your tank at the ideal temperature.',
-      image: 'https://images.unsplash.com/photo-1571752726703-5e7d1f6a986d?w=600&h=400&fit=crop',
       color: '#FF6F61'
     },
     {
@@ -36,7 +33,6 @@ export default function HowItWorks() {
       icon: Leaf,
       title: 'Decorate',
       description: 'Add aquarium gravel, plants, and decorations. Our kits include everything you need to create a beautiful underwater scene. Get creative with your layout!',
-      image: 'https://images.unsplash.com/photo-1544943910-4c1dc44aab44?w=600&h=400&fit=crop',
       color: '#00C2D1'
     },
     {
@@ -44,7 +40,6 @@ export default function HowItWorks() {
       icon: Link2,
       title: 'Extend It',
       description: 'Ready for more? Use our Maze Extension Kit to connect multiple bottles with clear tunnels, or the Window Bridge Kit to create a shared wall between tanks. Build an empire!',
-      image: 'https://images.unsplash.com/photo-1520301255226-bf5f144451c1?w=600&h=400&fit=crop',
       color: '#8A2BE2'
     }
   ];
@@ -73,7 +68,7 @@ export default function HowItWorks() {
       </div>
 
       {/* Steps */}
-      <div className="max-w-5xl mx-auto px-6 py-16">
+      <div className="max-w-5xl mx-auto px-6 py-16 overflow-x-clip">
         <div className="space-y-24">
           {steps.map((step, index) => (
             <motion.div
@@ -88,11 +83,9 @@ export default function HowItWorks() {
               {/* Image */}
               <div className={`relative ${index % 2 === 1 ? 'md:order-2' : ''}`}>
                 <div className="relative rounded-3xl overflow-hidden shadow-2xl">
-                  <img
-                    src={step.image}
-                    alt={step.title}
-                    className="w-full aspect-[4/3] object-cover"
-                  />
+                  <div className="aspect-[4/3]">
+                    <PhotoPlaceholder label={`${step.title}: photo not yet available`} />
+                  </div>
                   <div 
                     className="absolute top-6 left-6 w-16 h-16 rounded-2xl flex items-center justify-center text-white font-bold text-xl"
                     style={{ backgroundColor: step.color }}

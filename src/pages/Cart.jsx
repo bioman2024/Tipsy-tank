@@ -1,4 +1,3 @@
-import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -8,6 +7,9 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Trash2, Plus, Minus, ShoppingBag, ArrowRight, ArrowLeft } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
+import PhotoPlaceholder from '@/components/PhotoPlaceholder';
+import { getProductImages } from '@/lib/product-images';
+import { cartTotals, FREE_SHIPPING_OVER } from '@/lib/cart-math';
 
 export default function Cart() {
   const queryClient = useQueryClient();
@@ -20,6 +22,12 @@ export default function Cart() {
     enabled: !!sessionId
   });
 
+  const { data: products = [] } = useQuery({
+    queryKey: ['products'],
+    queryFn: () => base44.entities.Product.list()
+  });
+  const imageFor = (item) => getProductImages(products.find((p) => p.id === item.product_id))[0];
+
   const updateQuantity = useMutation({
     mutationFn: async ({ id, quantity }) => {
       if (quantity <= 0) {
@@ -29,7 +37,7 @@ export default function Cart() {
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries(['cart', sessionId]);
+      queryClient.invalidateQueries({ queryKey: ['cart', sessionId] });
       window.dispatchEvent(new CustomEvent('cartUpdated'));
     }
   });
@@ -37,7 +45,7 @@ export default function Cart() {
   const removeItem = useMutation({
     mutationFn: (id) => base44.entities.CartItem.delete(id),
     onSuccess: () => {
-      queryClient.invalidateQueries(['cart', sessionId]);
+      queryClient.invalidateQueries({ queryKey: ['cart', sessionId] });
       window.dispatchEvent(new CustomEvent('cartUpdated'));
       toast({
         title: "Item removed",
@@ -46,17 +54,7 @@ export default function Cart() {
     }
   });
 
-  const subtotal = cartItems.reduce((sum, item) => sum + (item.price * (item.quantity || 1)), 0);
-  const shipping = subtotal > 75 ? 0 : 9.99;
-  const total = subtotal + shipping;
-
-  const placeholderImages = {
-    'Starter Kit': 'https://images.unsplash.com/photo-1584464491033-06628f3a6b7b?w=200&h=200&fit=crop',
-    'Deluxe Kit': 'https://images.unsplash.com/photo-1520301255226-bf5f144451c1?w=200&h=200&fit=crop',
-    'Maze Extension Kit': 'https://images.unsplash.com/photo-1544943910-4c1dc44aab44?w=200&h=200&fit=crop',
-    'Window Bridge Kit': 'https://images.unsplash.com/photo-1571752726703-5e7d1f6a986d?w=200&h=200&fit=crop',
-    'Ultimate Bundle': 'https://images.unsplash.com/photo-1559717865-a99cac1c95d8?w=200&h=200&fit=crop'
-  };
+  const { subtotal, shipping, total } = cartTotals(cartItems);
 
   return (
     <div className="pt-28 pb-20">
@@ -123,15 +121,15 @@ export default function Cart() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, x: -100 }}
-                    className="flex gap-6 p-6 bg-white rounded-2xl border border-gray-100 shadow-sm"
+                    className="flex gap-3 sm:gap-6 p-4 sm:p-6 bg-white rounded-2xl border border-gray-100 shadow-sm"
                   >
                     {/* Image */}
-                    <div className="w-24 h-24 rounded-xl overflow-hidden bg-gray-100 flex-shrink-0">
-                      <img
-                        src={placeholderImages[item.product_name] || placeholderImages['Starter Kit']}
-                        alt={item.product_name}
-                        className="w-full h-full object-cover"
-                      />
+                    <div className="w-16 h-16 sm:w-24 sm:h-24 rounded-xl overflow-hidden bg-gray-100 flex-shrink-0">
+                      {imageFor(item) ? (
+                        <img src={imageFor(item)} alt={item.product_name} className="w-full h-full object-cover" />
+                      ) : (
+                        <PhotoPlaceholder label="No photo" />
+                      )}
                     </div>
 
                     {/* Details */}
@@ -143,6 +141,8 @@ export default function Cart() {
                         {/* Quantity controls */}
                         <div className="flex items-center bg-gray-100 rounded-full">
                           <Button
+                            aria-label={`Decrease quantity of ${item.product_name}`}
+                            disabled={updateQuantity.isPending || removeItem.isPending}
                             variant="ghost"
                             size="icon"
                             className="rounded-full h-8 w-8"
@@ -152,6 +152,8 @@ export default function Cart() {
                           </Button>
                           <span className="w-8 text-center font-medium">{item.quantity || 1}</span>
                           <Button
+                            aria-label={`Increase quantity of ${item.product_name}`}
+                            disabled={updateQuantity.isPending || removeItem.isPending}
                             variant="ghost"
                             size="icon"
                             className="rounded-full h-8 w-8"
@@ -162,6 +164,8 @@ export default function Cart() {
                         </div>
 
                         <Button
+                            aria-label={`Remove ${item.product_name}`}
+                            disabled={updateQuantity.isPending || removeItem.isPending}
                           variant="ghost"
                           size="icon"
                           className="text-red-500 hover:text-red-700 hover:bg-red-50"
@@ -208,9 +212,9 @@ export default function Cart() {
                       )}
                     </span>
                   </div>
-                  {subtotal < 75 && (
+                  {shipping > 0 && (
                     <p className="text-sm text-gray-500 bg-gray-50 rounded-xl p-3">
-                      Add ${(75 - subtotal).toFixed(2)} more for free shipping!
+                      Free shipping on orders over ${FREE_SHIPPING_OVER}.
                     </p>
                   )}
                   <div className="border-t pt-4 flex justify-between font-bold text-lg">
@@ -221,15 +225,15 @@ export default function Cart() {
 
                 <Button
                   size="lg"
+                  disabled
                   className="w-full rounded-full py-6 text-lg font-semibold mb-4"
                   style={{ backgroundColor: '#00C2D1' }}
                 >
-                  Checkout
-                  <ArrowRight className="w-5 h-5 ml-2" />
+                  Checkout not available yet
                 </Button>
 
                 <p className="text-xs text-gray-500 text-center">
-                  Secure checkout powered by Stripe
+                  Online payment has not been set up. You will not be charged.
                 </p>
               </div>
             </div>

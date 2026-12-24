@@ -1,6 +1,6 @@
 # Tipsy Tank: recovery and finish plan
 
-Base: `main` at `ef2f610`. Work branch: `claude/sleepy-fermat-i468u9`. Nothing here is deployed.
+Base: `main` at `ef2f610`. Pushed branch: `claude/sleepy-fermat-i468u9` (e47b489). Later work is local only. Nothing here is deployed.
 
 ## Run it offline
 
@@ -23,31 +23,51 @@ account email.
 
 ## Missing before it can sell
 
-1. Checkout and payment. None exists; the button is now disabled. Stripe packages are
-   installed but unused.
+1. Checkout and payment. None exists; the button is disabled.
 2. Orders, stock, tax and order confirmation email. None exist.
 3. Terms of Service and Privacy Policy. None exist.
 4. Social links. Removed because they pointed nowhere.
-5. Photos for Window Bridge Kit and Maze Extension Kit, and for the hero, About,
-   How It Works and video sections. All show marked placeholders.
+5. Verified product photos for all five products, and images for the hero, About,
+   How It Works and gallery sections. All show marked placeholders.
 6. The historical Product export.
 
-## Check before launch (left unchanged; not verified by anyone here)
+## Second offline pass
 
-- Home page figures: 10K+ bottles saved, 5K+ builders, 4.9 rating, 12,847 counter.
-  They are hard-coded. About also says "thousands of builders" and tells an origin story.
-- FAQ: US/Canada shipping, 30/14-day returns, heater auto shut-off, newsletter,
-  replacement parts, fish advice. Contact: hello@tipsytank.com, 24-hour replies.
-- Cart: 9.99 shipping, free over 75.
-- Product images: the file names say they are ChatGPT images, so confirm they show
-  what a buyer receives. They carry Tito's and Jameson branding, and two show
-  goldfish in a single bottle, which conflicts with the site's own small-species note.
-- `base44/entities/CartItem.jsonc` and `ContactMessage.jsonc` declare no access rules.
-  Check in Base44 that visitors cannot read other people's carts or messages.
+- Removed: home page ratings and counts, floating "100% Upcycled" and "Fish Safe"
+  cards, eco-section counter and badges, made-up video captions and handle, the About
+  origin story and "thousands of builders", and two FAQ statements about "most people".
+- The three catalog images are withheld in `src/lib/product-images.js`
+  (`UNVERIFIED_IMAGES`). The catalog and backup are unchanged. A new file name shows
+  normally; delete an entry to restore an old image.
+- Cart and contact are offline only in `preview:offline`. The normal build still
+  calls Base44 for both.
+- The offline client is type-cast to the SDK client type, so type-checking does not
+  prove it covers every SDK method a page might call.
+- Left alone: 3 lint and 5 type errors in the sign-in and calendar boilerplate
+  (AuthLayout, UserNotRegisteredError, ui/calendar, OAuthConsent).
+
+## Owner decisions (text below is still on the site and unverified)
+
+1. FAQ, safety: fish are safe; heaters hold temperature and shut off automatically;
+   bubblers give enough oxygen; bettas or endlers are suitable. Confirm with real
+   product specs or remove. Decide this one first.
+2. FAQ, care: cure silicone 24 hours; cycle the tank 1-2 weeks.
+3. FAQ, policy: ships to US and Canada, international "coming soon"; 30-day return on
+   unopened kits, 14 days on opened unused; newsletter signup (no form exists);
+   replacement parts sold at cost; connector sizes fit most bottles.
+4. Contact: is hello@tipsytank.com monitored, and is "within 24 hours" true?
+5. Cart: 9.99 shipping, free over 75.
+6. Catalog: prices, kit contents, "Safety gloves", "aquarium-safe silicone",
+   "gift-ready box", Ultimate Bundle "discounted price".
+7. How It Works and home: "precision" cutter, slim heater "fits perfectly in standard
+   bottles", kits "include everything you need".
+8. Images: replace the three AI images, or state that they show what a buyer gets?
+9. Base44: `CartItem` and `ContactMessage` declare no access rules in the repo. Check
+   that visitors cannot read other people's records.
 
 ## Order of work
 
-1. Almog: decide the claims and images above; supply the missing files.
+1. Almog: make the decisions above; supply photos.
 2. Review this branch in the offline preview.
 3. Confirm Base44 access rules, then test on a non-live Base44 copy.
 4. Add checkout (needs a payment account and a spending/legal decision).
@@ -55,4 +75,4 @@ account email.
 
 ## Undo
 
-All changes are local commits on the work branch; `main` is untouched.
+Each pass is its own commit; `main` is untouched.

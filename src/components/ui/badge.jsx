@@ -1,4 +1,3 @@
-import * as React from "react"
 import { cva } from "class-variance-authority";
 
 import { cn } from "@/lib/utils"
@@ -23,6 +22,7 @@ const badgeVariants = cva(
   }
 )
 
+/** @param {React.HTMLAttributes<HTMLDivElement> & import('class-variance-authority').VariantProps<typeof badgeVariants>} props */
 function Badge({
   className,
   variant,

@@ -9,6 +9,10 @@ const PORT = 4179;
 const BASE = `http://localhost:${PORT}`;
 const SHOTS = process.env.SHOTS_DIR;
 
+// Claims that were removed because nothing supports them.
+const REMOVED_CLAIMS = /10K\+|5K\+|4\.9|12,?847|Happy Builders|Customer Rating|Thousands of builders|Bottles Saved|Fish Safe\b|Fish love their new home|@tipsytank(?!\.com)|first Tipsy Tank!|maze extension is insane|Friends went crazy|Most people/i;
+const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+
 (async () => {
   const catalog = JSON.parse(readFileSync('.local-backup/public/offline-catalog/catalog.json', 'utf8'));
   const server = spawn('node_modules/.bin/vite', ['--mode', 'offline', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' });
@@ -38,18 +42,21 @@ const SHOTS = process.env.SHOTS_DIR;
         await page.locator('h1').first().waitFor();
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         assert.ok(overflow <= 0, `${device} /${name} overflows by ${overflow}px`);
+        if (name === 'FAQ') {
+          for (const question of await page.locator('h3 button').all()) {
+            await question.click();
+            assert.doesNotMatch(await page.locator('main').innerText(), REMOVED_CLAIMS);
+          }
+        }
+        assert.doesNotMatch(await page.locator('body').innerText(), REMOVED_CLAIMS, `${device} /${name}`);
         if (SHOTS) await page.screenshot({ path: `${SHOTS}/${device}-${name || 'Home'}.png`, fullPage: false });
       }
 
       await page.goto(`${BASE}/Shop`, { waitUntil: 'networkidle' });
       for (const product of catalog) await page.getByRole('heading', { name: product.name }).waitFor();
-      const withImages = catalog.filter((p) => p.image_urls.length);
-      assert.equal(await page.getByRole('img', { name: 'Photo not yet available' }).count(), catalog.length - withImages.length);
-      for (const product of withImages) {
-        const img = page.getByRole('img', { name: product.name, exact: true });
-        await img.scrollIntoViewIfNeeded();
-        await img.evaluate((el) => el.decode());
-      }
+      // All three catalog images are unverified, so every product shows a placeholder.
+      assert.equal(await page.getByRole('img', { name: 'Photo not yet available' }).count(), catalog.length);
+      assert.equal(await page.locator('main img').count(), 0);
       if (SHOTS) {
         await page.waitForTimeout(800);
         await page.screenshot({ path: `${SHOTS}/${device}-Shop-all.png`, fullPage: true });
@@ -58,16 +65,21 @@ const SHOTS = process.env.SHOTS_DIR;
       for (const product of catalog) {
         await page.goto(`${BASE}/product?slug=${product.slug}`, { waitUntil: 'networkidle' });
         await page.getByRole('heading', { level: 1, name: product.name }).waitFor();
-        const zoom = page.getByRole('button', { name: `Enlarge image of ${product.name}` });
-        assert.equal(await zoom.count(), product.image_urls.length ? 1 : 0, product.name);
+        assert.equal(await page.getByRole('button', { name: `Enlarge image of ${product.name}` }).count(), 0, product.name);
+        assert.doesNotMatch(await page.locator('body').innerText(), REMOVED_CLAIMS, product.name);
       }
 
-      const zoomable = withImages[0];
-      await page.goto(`${BASE}/product?slug=${zoomable.slug}`, { waitUntil: 'networkidle' });
-      await page.getByRole('button', { name: `Enlarge image of ${zoomable.name}` }).click();
-      await page.getByRole('dialog').waitFor();
-      await page.keyboard.press('Escape');
-      await page.getByRole('dialog').waitFor({ state: 'detached' });
+      // Gallery and lightbox still work once a verified image exists (synthetic data).
+      const fixture = await context.newPage();
+      await fixture.route('**/offline-catalog/**', (route) => route.request().url().endsWith('.json')
+        ? route.fulfill({ json: [{ id: 't', name: 'Test Item', slug: 'test', price: 1, category: 'kits', image_urls: ['/offline-catalog/synthetic.png'] }] })
+        : route.fulfill({ contentType: 'image/png', body: PIXEL }));
+      await fixture.goto(`${BASE}/product?slug=test`, { waitUntil: 'networkidle' });
+      await fixture.getByRole('button', { name: 'Enlarge image of Test Item' }).click();
+      await fixture.getByRole('dialog').waitFor();
+      await fixture.keyboard.press('Escape');
+      await fixture.getByRole('dialog').waitFor({ state: 'detached' });
+      await fixture.close();
 
       const [first] = catalog;
       await page.goto(`${BASE}/product?slug=${first.slug}`, { waitUntil: 'networkidle' });

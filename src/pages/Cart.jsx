@@ -29,7 +29,7 @@ export default function Cart() {
   const imageFor = (item) => getProductImages(products.find((p) => p.id === item.product_id))[0];
 
   const updateQuantity = useMutation({
-    mutationFn: async ({ id, quantity }) => {
+    mutationFn: async (/** @type {{ id: string, quantity: number }} */ { id, quantity }) => {
       if (quantity <= 0) {
         await base44.entities.CartItem.delete(id);
       } else {
@@ -43,7 +43,7 @@ export default function Cart() {
   });
 
   const removeItem = useMutation({
-    mutationFn: (id) => base44.entities.CartItem.delete(id),
+    mutationFn: (/** @type {string} */ id) => base44.entities.CartItem.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['cart', sessionId] });
       window.dispatchEvent(new CustomEvent('cartUpdated'));

@@ -59,21 +59,15 @@ export default function About() {
             viewport={{ once: true }}
           >
             <h2 className="text-3xl sm:text-4xl font-bold mb-6">
-              Our Story Started With<br />
+              It Starts With<br />
               <span className="gradient-text">Empty Bottles</span>
             </h2>
             <div className="space-y-4 text-lg text-gray-600">
               <p>
-                It all began in a college apartment with too many empty bottles and not enough shelf space. One late night, staring at a beautiful whiskey bottle, we thought: "This is too pretty to throw away."
+                Tipsy Tank is a DIY kit idea: turn an empty glass bottle into a mini aquarium.
               </p>
               <p>
-                What started as a fun weekend project quickly became an obsession. We learned to cut glass, figured out the perfect nano heating systems, and eventually connected multiple bottles into maze-like aquariums.
-              </p>
-              <p>
-                Friends went crazy for them. Neighbors wanted their own. And Tipsy Tank was born.
-              </p>
-              <p>
-                Today, we're on a mission to help people upcycle their bottles into stunning living art pieces. It's eco-friendly, it's creative, and honestly? It's just really fun.
+                Extension kits are intended to connect more than one bottle.
               </p>
             </div>
           </motion.div>
@@ -142,10 +136,10 @@ export default function About() {
           viewport={{ once: true }}
         >
           <h2 className="text-3xl sm:text-4xl font-bold mb-6">
-            Join the Tipsy Tank Community
+            Explore the Kits
           </h2>
           <p className="text-lg text-gray-600 mb-8 max-w-xl mx-auto">
-            Thousands of builders have already created their own bottle aquariums. Ready to start your journey?
+            See what each kit lists, or send us a question.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link to={createPageUrl('Shop')}>

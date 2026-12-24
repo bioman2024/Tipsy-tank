@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseCsv, toProducts } from '../scripts/catalog.mjs';
-import { getProductImages } from '../src/lib/product-images.js';
+import { getProductImages, UNVERIFIED_IMAGES } from '../src/lib/product-images.js';
 import { cartTotals } from '../src/lib/cart-math.js';
 import { createOfflineClient } from '../src/api/offlineClient.js';
 
@@ -35,6 +35,13 @@ test('images come only from the product, with no fallback', () => {
   assert.deepEqual(getProductImages({ image_urls: [], image_url: 'c' }), ['c']);
   assert.deepEqual(getProductImages({ slug: 'starter-kit' }), []);
   assert.deepEqual(getProductImages(undefined), []);
+});
+
+test('unverified images are withheld wherever they are hosted', () => {
+  for (const file of UNVERIFIED_IMAGES) {
+    assert.deepEqual(getProductImages({ image_urls: [`/offline-catalog/${file}`], image_url: `https://h.example/p/${file}?v=1` }), []);
+  }
+  assert.deepEqual(getProductImages({ image_urls: ['/offline-catalog/new-photo.png'] }), ['/offline-catalog/new-photo.png']);
 });
 
 test('shipping is free only over 75 and never charged on an empty cart', () => {
